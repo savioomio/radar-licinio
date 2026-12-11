@@ -7,6 +7,10 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Documentação
+
+- Endereço do e-SIC, defeito do formulário e envio do pedido pela LAI por e-mail.
+
 ## [0.1.0] - 2026-12-10
 
 ### Adicionado

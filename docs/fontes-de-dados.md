@@ -108,6 +108,12 @@ Em [ADR 0005](adr/0005-regras-de-conversao-do-pncp.md).
 - O sistema por trás do portal (fornecedor, se há API, CSV ou JSON) ainda
   **não foi identificado**, porque exige passar pela verificação. Isso é o
   objeto da [#5](https://github.com/savioomio/radar-licinio/issues/5).
+- Pista (11/12/2026): o e-SIC do portal (`/esic/nova/`) busca dados na API
+  `https://apipref.procede.api.br/` (IP `45.179.91.159`, `openresty`), do
+  mesmo fornecedor dos servidores de nome (`procede`). Essa API também
+  responde com a verificação anti-robô, e sem cabeçalho CORS, o que deixa o
+  próprio formulário do e-SIC inutilizável. É provável que as páginas de
+  despesa usem a mesma API, que é o primeiro lugar a investigar na #5.
 
 ### Base legal para acesso automatizado
 
@@ -128,7 +134,9 @@ objeto, número do processo).
 
 1. Pedido formal pela LAI de acesso automatizado ou dos dados abertos
    ([#6](https://github.com/savioomio/radar-licinio/issues/6), texto em
-   [`pedido-lai.md`](pedido-lai.md)).
+   [`pedido-lai.md`](pedido-lai.md)). **Enviado por e-mail em 11/12/2026**
+   (o e-SIC não funcionava); prazo de resposta até 31/12/2026, prorrogável
+   por 10 dias.
 2. Leitura do portal com navegador automático, só leitura, sem login, com
    consultas espaçadas ([#5](https://github.com/savioomio/radar-licinio/issues/5)).
    O motor sem tela [Obscura](https://github.com/h4ckf0r0day/obscura) será
