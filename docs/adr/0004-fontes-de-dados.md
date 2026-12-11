@@ -1,6 +1,6 @@
 # 0004. Fontes de dados: PNCP agora, portal da Prefeitura depois
 
-- Situação: Aceita
+- Situação: Aceita (complementada pelo ADR 0010)
 - Data: 2026-12-10
 
 ## Contexto
