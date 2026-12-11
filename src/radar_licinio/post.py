@@ -30,6 +30,13 @@ ROTULO_FASE = {
     Fase.PAGAMENTO: "Pagamento",
 }
 
+VERBO = {
+    Fase.CONTRATACAO: "contratou",
+    Fase.EMPENHO: "empenhou",
+    Fase.LIQUIDACAO: "liquidou",
+    Fase.PAGAMENTO: "pagou",
+}
+
 ROTULO_DATA = {
     Fase.CONTRATACAO: "Resultado homologado em",
     Fase.EMPENHO: "Empenhado em",
