@@ -155,6 +155,7 @@ class FontePNCP:
                     fonte_url=f"{SITE}/{cnpj}/{ano}/{seq}",
                     detalhes={
                         "orgao_cnpj": cnpj,
+                        "tipo_documento": "CPF" if len(ni) == 11 else "CNPJ",
                         "modalidade": _texto(c.get("modalidadeNome")),
                         "processo": _texto(c.get("processo")),
                         "controle_pncp": c["numeroControlePNCP"],
