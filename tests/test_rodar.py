@@ -92,10 +92,49 @@ def test_modo_seco_nao_grava_nada(cfg: Config) -> None:
 
 def test_janela_primeira_vez_e_depois_com_sobreposicao(cfg: Config) -> None:
     estado = Estado(cfg.banco)
-    assert janela(cfg, estado, HOJE) == (HOJE - timedelta(days=365), HOJE)
-    executar(cfg, FonteFalsa([]), estado, HOJE)
+    fonte = FonteFalsa([])
+    assert janela(cfg, estado, HOJE, fonte) == (HOJE - timedelta(days=365), HOJE)
+    executar(cfg, fonte, estado, HOJE)
     depois = HOJE + timedelta(days=3)
-    assert janela(cfg, estado, depois) == (HOJE - timedelta(days=7), depois)
+    assert janela(cfg, estado, depois, fonte) == (HOJE - timedelta(days=7), depois)
+
+
+def test_janela_e_por_fonte_e_respeita_limite_inicial(cfg: Config) -> None:
+    estado = Estado(cfg.banco)
+    executar(cfg, FonteFalsa([]), estado, HOJE)
+
+    @dataclass
+    class Curta(FonteFalsa):
+        nome: str = "curta"
+        janela_inicial_dias: int = 7
+
+    assert janela(cfg, estado, HOJE, Curta([])) == (HOJE - timedelta(days=7), HOJE)
+
+
+def test_pessoa_fisica_nao_vira_post_e_nao_guarda_nome(cfg: Config) -> None:
+    g = gasto_exemplo(fornecedor_nome="FULANA DE TAL", fornecedor_documento="", detalhes={})
+    conferido = replace(g, detalhes={"tipo_documento": "CPF", "natureza": "AUXÍLIO"})
+    estado = Estado(cfg.banco)
+
+    r = executar(cfg, FonteFalsa([g], na_conferencia={g.id: conferido}), estado, HOJE)
+
+    assert r.gerados == []
+    assert r.pessoa_fisica == 1
+    assert estado.conhecido(g.id)
+    assert estado.contagem() == (0, 0)
+    assert estado.contagem_pessoa_fisica() == 1
+    assert not cfg.saida.exists()
+    assert b"FULANA" not in cfg.banco.read_bytes()
+
+
+def test_post_usa_dados_conferidos_e_cnpj_do_detalhe(cfg: Config) -> None:
+    g = gasto_exemplo(fornecedor_documento="", detalhes={})
+    conferido = replace(
+        g, fornecedor_documento="47298698000137", detalhes={"tipo_documento": "CNPJ"}
+    )
+    executar(cfg, FonteFalsa([g], na_conferencia={g.id: conferido}), Estado(cfg.banco), HOJE)
+    [pasta] = list(cfg.saida.iterdir())
+    assert "47.298.698/0001-37" in (pasta / "legenda.txt").read_text(encoding="utf-8")
 
 
 def test_erro_da_fonte_fica_registrado_e_nao_avanca_janela(cfg: Config) -> None:

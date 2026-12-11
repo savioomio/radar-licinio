@@ -4,8 +4,11 @@ Ordem de segurança de cada gasto novo:
 
 1. Validação básica (valor positivo, data plausível, link HTTPS).
 2. **Conferência**: consulta a fonte de novo só para aquele gasto e exige
-   que fornecedor, documento, valor, objeto e data sejam idênticos.
-3. Só então gera o post e registra no estado.
+   que fornecedor, valor, objeto e data sejam idênticos (e o documento, quando
+   a lista já o traz).
+3. Favorecido **pessoa física** não vira post: fica registrado só com valor,
+   data, órgão e natureza, para totais agregados (ADR 0010).
+4. Só então gera o post (com os dados conferidos) e registra no estado.
 
 Um gasto que falha na conferência não é registrado: volta a ser tentado na
 próxima execução e fica no log como divergente.
@@ -38,12 +41,17 @@ class Resumo:
     gerados: list[str] = field(default_factory=list)
     divergentes: list[str] = field(default_factory=list)
     invalidos: list[str] = field(default_factory=list)
+    pessoa_fisica: int = 0
 
 
-def janela(cfg: Config, estado: Estado, hoje: date) -> tuple[date, date]:
-    ultima = estado.ultima_execucao_ok()
+def janela(cfg: Config, estado: Estado, hoje: date, fonte: Fonte) -> tuple[date, date]:
+    ultima = estado.ultima_execucao_ok(fonte.nome)
     if ultima is None:
-        return hoje - timedelta(days=cfg.primeira_janela_dias), hoje
+        dias = cfg.primeira_janela_dias
+        limite = getattr(fonte, "janela_inicial_dias", None)
+        if isinstance(limite, int):
+            dias = min(dias, limite)
+        return hoje - timedelta(days=dias), hoje
     return min(ultima, hoje) - timedelta(days=cfg.sobreposicao_dias), hoje
 
 
@@ -67,10 +75,10 @@ def executar(
     ate: date | None = None,
     seco: bool = False,
 ) -> Resumo:
-    ini, fim = janela(cfg, estado, hoje)
+    ini, fim = janela(cfg, estado, hoje, fonte)
     ini, fim = desde or ini, ate or fim
     resumo = Resumo(desde=ini, ate=fim)
-    execucao = None if seco else estado.iniciar_execucao(ini, fim)
+    execucao = None if seco else estado.iniciar_execucao(fonte.nome, ini, fim)
     try:
         gastos = fonte.buscar(ini, fim)
         resumo.encontrados = len(gastos)
@@ -84,15 +92,20 @@ def executar(
                 resumo.invalidos.append(g.id)
                 continue
             conferido = fonte.conferir(g)
-            if conferido is None or conferido.campos_conferidos() != g.campos_conferidos():
+            if conferido is None or not g.bate_com(conferido):
                 log.warning("gasto %s divergiu na conferência; fica para a próxima", g.id)
                 resumo.divergentes.append(g.id)
+                continue
+            if conferido.pessoa_fisica:
+                resumo.pessoa_fisica += 1
+                if not seco:
+                    estado.registrar_pessoa_fisica(conferido)
                 continue
             if seco:
                 resumo.gerados.append(g.id)
                 continue
-            pasta = local.gerar(g, cfg.saida)
-            estado.registrar_gerado(g, pasta)
+            pasta = local.gerar(conferido, cfg.saida)
+            estado.registrar_gerado(conferido, pasta)
             resumo.gerados.append(g.id)
             log.info("post gerado: %s", pasta)
     except Exception as e:

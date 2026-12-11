@@ -13,7 +13,9 @@ from logging.handlers import RotatingFileHandler
 from radar_licinio import __version__
 from radar_licinio.config import Config
 from radar_licinio.estado import Estado
+from radar_licinio.fontes.base import Fonte
 from radar_licinio.fontes.pncp import FontePNCP
+from radar_licinio.fontes.solar import FontePortalSolar
 from radar_licinio.rodar import executar
 
 log = logging.getLogger("radar_licinio")
@@ -44,46 +46,69 @@ def esperar_rede(host: str, limite_s: float) -> bool:
             time.sleep(5)
 
 
+def fontes(cfg: Config, nomes: list[str] | None) -> list[Fonte]:
+    todas: list[Fonte] = [FontePNCP(codigo_ibge=cfg.codigo_ibge), FontePortalSolar()]
+    if not nomes:
+        return todas
+    escolhidas = [f for f in todas if f.nome.lower() in {n.lower() for n in nomes}]
+    if len(escolhidas) != len(set(nomes)):
+        raise SystemExit(f"fonte desconhecida; use: {', '.join(f.nome for f in todas)}")
+    return escolhidas
+
+
 def _cmd_rodar(args: argparse.Namespace, cfg: Config) -> int:
     if args.esperar_rede and not esperar_rede("pncp.gov.br", args.esperar_rede):
         log.error("sem rede depois de %ss; tentando na próxima execução", args.esperar_rede)
         return 75  # EX_TEMPFAIL
+    codigo = 0
     estado = Estado(cfg.banco)
     try:
-        r = executar(
-            cfg,
-            FontePNCP(codigo_ibge=cfg.codigo_ibge),
-            estado,
-            hoje=date.today(),  # noqa: DTZ011 - data civil local é a intenção
-            desde=args.desde,
-            ate=args.ate,
-            seco=args.seco,
-        )
+        for fonte in fontes(cfg, args.fonte):
+            try:
+                r = executar(
+                    cfg,
+                    fonte,
+                    estado,
+                    hoje=date.today(),  # noqa: DTZ011 - data civil local é a intenção
+                    desde=args.desde,
+                    ate=args.ate,
+                    seco=args.seco,
+                )
+            except Exception:
+                # Uma fonte fora do ar não impede a outra; a janela dela não avança.
+                log.exception("fonte %s falhou", fonte.nome)
+                codigo = 1
+                continue
+            log.info(
+                "%s, janela %s a %s: %d encontrados, %d já conhecidos, %d posts novos,"
+                " %d de pessoa física (sem post), %d divergentes, %d inválidos",
+                fonte.nome,
+                r.desde,
+                r.ate,
+                r.encontrados,
+                r.ja_conhecidos,
+                len(r.gerados),
+                r.pessoa_fisica,
+                len(r.divergentes),
+                len(r.invalidos),
+            )
     finally:
         estado.fechar()
-    log.info(
-        "janela %s a %s: %d encontrados, %d já conhecidos, %d novos, %d divergentes, %d inválidos",
-        r.desde,
-        r.ate,
-        r.encontrados,
-        r.ja_conhecidos,
-        len(r.gerados),
-        len(r.divergentes),
-        len(r.invalidos),
-    )
-    if r.gerados and not args.seco:
-        log.info("posts em %s", cfg.saida)
-    return 0
+    log.info("posts em %s", cfg.saida)
+    return codigo
 
 
 def _cmd_estado(cfg: Config) -> int:
     estado = Estado(cfg.banco)
     try:
         total, publicados = estado.contagem()
-        ultima = estado.ultima_execucao_ok()
+        pessoas = estado.contagem_pessoa_fisica()
+        ultimas = {f: estado.ultima_execucao_ok(f) for f in ("PNCP", "Solar")}
     finally:
         estado.fechar()
-    print(f"gerados: {total}  publicados: {publicados}  última execução ok até: {ultima}")
+    print(f"posts gerados: {total}  publicados: {publicados}  pessoa física (sem post): {pessoas}")
+    for f, u in ultimas.items():
+        print(f"última execução ok de {f} até: {u}")
     print(f"posts: {cfg.saida}")
     print(f"dados: {cfg.dados}")
     return 0
@@ -99,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--desde", type=date.fromisoformat, help="AAAA-MM-DD (padrão: automático)")
     r.add_argument("--ate", type=date.fromisoformat, help="AAAA-MM-DD (padrão: hoje)")
     r.add_argument("--seco", action="store_true", help="só mostra, não gera nem registra")
+    r.add_argument("--fonte", action="append", help="só esta fonte (PNCP ou Solar); pode repetir")
     r.add_argument(
         "--esperar-rede", type=float, default=0, metavar="SEG", help="espera a rede subir"
     )
