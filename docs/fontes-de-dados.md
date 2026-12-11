@@ -19,7 +19,7 @@ Identificadores do município:
 |---|---|---|---|
 | [PNCP](#pncp) | Não. Tem o **resultado homologado** das contratações | API aberta, sem chave | **Em uso** (fase `contratacao`) |
 | [Portal da Prefeitura](#portal-da-transparência-da-prefeitura) | Não diretamente: só aponta para o sistema da Solar | Barreira anti-robô em JavaScript | Só como índice de links |
-| [Despesa no sistema da Solar Informática](#despesa-no-sistema-da-solar-informática) | **Sim**: empenho (diário), liquidação e pagamento (mensal) | Exporta CSV, JSON, XML, Excel, PDF, ODT e HTML pelo próprio portal; sem barreira, com Cloudflare | **Validado em 11/12/2026**; coleta diária viável, implementação na [#5](https://github.com/savioomio/radar-licinio/issues/5) |
+| [Despesa no sistema da Solar Informática](#despesa-no-sistema-da-solar-informática) | **Sim**: empenho (diário), liquidação e pagamento (mensal) | Exporta CSV, JSON, XML, Excel, PDF, ODT e HTML pelo próprio portal; sem barreira, com Cloudflare | **Em uso** para empenhos desde 11/12/2026 (HTTP simples, sem navegador; [ADR 0010](adr/0010-fonte-solar-e-pessoa-fisica.md)) |
 | [TCM-BA, consulta de despesas](#tcm-ba) | Sim (empenho, liquidação, pagamento) | reCAPTCHA v3 | Não usado para coleta; serve para conferência manual |
 | [Câmara Municipal](#câmara-municipal) | Só da Câmara | Mesma barreira do portal | Fora do MVP |
 | [Diário Oficial do município](#diário-oficial) | Atos, extratos de contrato | Não localizado em formato aberto | Fora do MVP |
@@ -233,7 +233,7 @@ veio vazio (só o cabeçalho).
   traga (por exemplo, consulta por credor) ou cruzar com o PNCP e o
   processo/contrato. Enquanto isso, o post identifica o fornecedor pelo nome,
   pelo processo e pelo contrato.
-- **Privacidade (decisão pendente, ADR a escrever):** boa parte dos
+- **Privacidade (decidida no ADR 0010):** boa parte dos
   favorecidos é pessoa física: auxílios financeiros a pessoas (benefício
   social), serviços de pessoa física, diárias de servidores. Publicar nome de
   quem recebe benefício social numa rede social expõe gente em situação de
@@ -245,6 +245,27 @@ veio vazio (só o cabeçalho).
   portal oferece a qualquer cidadão, uma vez por dia. Uma requisição simples
   funciona para abrir a tela, então um cliente HTTP puro pode ser estudado,
   mas reproduzir as regras internas da Webrun (`executeRule.do`) é frágil.
+
+### Implementação (11/12/2026)
+
+O cliente HTTP puro funcionou e substituiu o navegador
+(`src/radar_licinio/fontes/solar.py`, [ADR 0010](adr/0010-fonte-solar-e-pessoa-fisica.md)):
+
+- **Lista**: sessão nova por mês → `openform.do` (form 7901) → regra de
+  entrada e regra de filtro de período (`executeRule.do`) → `navigate.do` →
+  exportação JSON da grade (`WFRGridExport`, form 7900). O JSON vem em
+  cp1252 e traz `CHAVE`, data, órgão, número, natureza, favorecido, valor e
+  histórico. Mesma contagem do navegador (164 empenhos em dezembro).
+- **Detalhe e conferência**: o link do botão "Detalhes" (form 8818, filtro
+  `T1.CHAVE=O-…`) abre sem navegador e traz o **tipo de documento** (CNPJ ou
+  CPF), o documento, o processo, o contrato e a fonte do recurso. Isso
+  resolve a falta do CNPJ apontada acima.
+- **Privacidade**: o detalhe expõe o CPF inteiro de pessoa física; ele nunca
+  é guardado. Pessoa física não vira post (só total agregado, sem nome).
+  MEI tem CNPJ e entra como empresa.
+- **Primeira execução real (04 a 11/12/2026)**: 66 empenhos, 41 posts de
+  pessoa jurídica, 25 de pessoa física sem post, 0 divergências entre a
+  grade e o detalhe, cerca de 3 minutos com 1,5 s entre requisições.
 
 ---
 
