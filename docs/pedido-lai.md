@@ -2,8 +2,14 @@
 
 Modelo do pedido à Prefeitura de Licínio de Almeida para liberar o acesso
 automatizado aos dados de despesa ([#6](https://github.com/savioomio/radar-licinio/issues/6)).
-Pode ser enviado pelo e-SIC do município (canal do portal da transparência)
-ou protocolado na Prefeitura. Os campos entre colchetes são de quem envia.
+Pode ser enviado pelo e-SIC do município ou protocolado na Prefeitura. Os
+campos entre colchetes são de quem envia.
+
+Endereços do e-SIC (confirmados em 11/12/2026, num navegador comum: a
+verificação anti-robô do portal também vale para eles):
+
+- Página do e-SIC: <https://transparencia.liciniodealmeida.ba.gov.br/esic/>
+- Novo pedido: <https://transparencia.liciniodealmeida.ba.gov.br/esic/nova/>
 
 Prazos da Lei 12.527/2011 (art. 11): resposta em até 20 dias, prorrogáveis
 por mais 10 com justificativa. Negado o pedido, cabe recurso em 10 dias
