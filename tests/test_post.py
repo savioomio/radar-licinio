@@ -50,8 +50,41 @@ def test_cpf_de_pessoa_fisica_sai_mascarado() -> None:
 
 
 def test_orgao_desconhecido_usa_razao_social() -> None:
-    g = gasto_exemplo(orgao="FUNDO MUNICIPAL DE SAUDE", detalhes={})
-    assert montar(g).frase.startswith("O órgão FUNDO MUNICIPAL DE SAUDE contratou")
+    g = gasto_exemplo(orgao="CONSORCIO INTERMUNICIPAL EXEMPLO", detalhes={})
+    assert montar(g).frase.startswith("O órgão CONSORCIO INTERMUNICIPAL EXEMPLO contratou")
+
+
+@pytest.mark.parametrize(
+    ("orgao", "esperado"),
+    [
+        ("FUNDO MUNICIPAL DE SAUDE", "O Fundo Municipal de Saúde de Licínio de Almeida"),
+        ("FUNDO MUNICIPAL DE EDUCAÇÃO", "O Fundo Municipal de Educação de Licínio de Almeida"),
+        ("PREFEITURA MUNICIPAL DE LICINIO DE ALMEIDA", "A Prefeitura de Licínio de Almeida"),
+        ("CÂMARA MUNICIPAL DE LICINIO DE ALMEIDA", "A Câmara Municipal de Licínio de Almeida"),
+    ],
+)
+def test_orgao_conhecido_pelo_nome(orgao: str, esperado: str) -> None:
+    assert montar(gasto_exemplo(orgao=orgao, detalhes={})).frase.startswith(esperado)
+
+
+def test_empenho_sem_cnpj_com_detalhes_e_explicacao() -> None:
+    g = gasto_exemplo(
+        fase=Fase.EMPENHO,
+        orgao="FUNDO MUNICIPAL DE SAUDE",
+        fornecedor_documento="",
+        detalhes={
+            "numero_empenho": "1533/1",
+            "natureza": "OUTROS SERVIÇOS DE TERCEIROS - PESSOA JURÍDICA",
+            "processo": "Inexigibilidade de Licitação IN265/2026",
+            "contrato": "367/2026",
+        },
+    )
+    legenda = montar(g).legenda
+    assert "Fornecedor: CONSTRUTORA EXEMPLO LTDA\n" in legenda
+    assert "Número do empenho: 1533/1" in legenda
+    assert "Contrato: 367/2026" in legenda
+    assert "Empenho é a reserva do dinheiro no orçamento" in legenda
+    assert "Modalidade" not in legenda
 
 
 def test_tom_neutro_sem_adjetivos_de_juizo() -> None:
@@ -67,9 +100,10 @@ def test_gasto_recusa_float_e_campo_vazio() -> None:
         gasto_exemplo(fornecedor_nome="  ")
 
 
-def test_imagem_no_formato_do_feed(tmp_path) -> None:  # type: ignore[no-untyped-def]
+@pytest.mark.parametrize("doc", ["11222333000144", ""])
+def test_imagem_no_formato_do_feed(tmp_path, doc: str) -> None:  # type: ignore[no-untyped-def]
     longo = "Aquisição de material " * 60
-    g: Gasto = gasto_exemplo(objeto=longo, valor=Decimal("123456789.99"))
+    g: Gasto = gasto_exemplo(objeto=longo, valor=Decimal("123456789.99"), fornecedor_documento=doc)
     caminho = renderizar(g, tmp_path / "post.png")
     with Image.open(caminho) as img:
         assert img.size == (LARGURA, ALTURA)
