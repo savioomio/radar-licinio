@@ -27,14 +27,18 @@ conferir.
 Inspirações: projetos de transparência que publicam automaticamente os gastos
 de câmaras e prefeituras a partir dos dados oficiais.
 
-## O que faz hoje (v0.1)
+## O que faz hoje
 
 1. Busca no **PNCP** (Portal Nacional de Contratações Públicas) as
    contratações dos órgãos municipais que já têm resultado homologado.
-2. **Confere** cada gasto novo consultando a fonte de novo antes de usar.
-3. Gera o post numa pasta local: imagem 1080 × 1350 (`post.png`), legenda
+2. Busca os **empenhos** do dia no portal da transparência da Solar
+   Informática (o sistema que o portal da Prefeitura usa para a despesa).
+   Pessoa física não vira post: fica só para totais, sem nome nem CPF
+   ([ADR 0010](docs/adr/0010-fonte-solar-e-pessoa-fisica.md)).
+3. **Confere** cada gasto novo consultando a fonte de novo antes de usar.
+4. Gera o post numa pasta local: imagem 1080 × 1350 (`post.png`), legenda
    completa (`legenda.txt`) e os dados exatos (`gasto.json`).
-4. Roda sozinho a cada login do Mac e todo dia às 08:00 (launchd), sem
+5. Roda sozinho a cada login do Mac e todo dia às 08:00 (launchd), sem
    repetir gasto já gerado.
 
 Ainda **não publica** no Instagram: os posts ficam na pasta para revisão.
@@ -44,7 +48,8 @@ Ainda **não publica** no Instagram: os posts ficam na pasta para revisão.
 | Fonte | O que dá | Situação |
 |---|---|---|
 | [PNCP](https://pncp.gov.br) | Contratações com fornecedor vencedor, valor homologado e objeto | **Em uso** |
-| Portal da transparência da Prefeitura | Empenhos, liquidações e pagamentos | Em estudo ([#5](https://github.com/savioomio/radar-licinio/issues/5)): o portal tem verificação anti-robô; pedido pela LAI em [#6](https://github.com/savioomio/radar-licinio/issues/6) |
+| [Portal da transparência (Solar Informática)](https://portaldatransparencia.solarinfo.com.br/webrun5/) | Empenhos (diário), liquidações e pagamentos (mensal) | **Em uso** para empenhos; liquidação e pagamento depois |
+| Portal da transparência da Prefeitura | Índice de links para o sistema da Solar | Verificação anti-robô; pedido pela LAI em [#6](https://github.com/savioomio/radar-licinio/issues/6) |
 | [TCM-BA](https://www.tcm.ba.gov.br/consulta-de-despesas/) | Empenhos, liquidações e pagamentos | Só conferência manual (reCAPTCHA) |
 | SICONFI, Portal da Transparência federal, Querido Diário | Agregados, repasses federais, diários | Avaliados; fora do MVP |
 
@@ -99,14 +104,18 @@ uma, em [`docs/adr/`](docs/adr).
 - **Exatidão acima de tudo**: valores em `Decimal`, conferência na fonte antes
   de gerar o post, e nada é publicado sem aprovação do formato.
 - **Respeito à fonte**: consultas espaçadas, sem contornar captcha.
-- **Privacidade**: CPF de pessoa física sempre mascarado; nenhum segredo no
+- **Privacidade**: gasto com pessoa física não vira post nem guarda nome ou
+  CPF; CPF nunca é exibido inteiro; nenhum segredo no
   repositório.
 
 ## Limitações
 
-- Hoje só há posts de **contratação**, e o Município registra no PNCP o
-  resultado de poucas licitações (2 em 2026 até dezembro). Empenhos e
-  pagamentos dependem da fonte do portal da Prefeitura.
+- O Município registra no PNCP o resultado de poucas licitações (2 em 2026
+  até dezembro); o grosso dos posts vem dos empenhos.
+- Liquidações e pagamentos ainda não viram post (o portal os atualiza por
+  mês).
+- A fonte da Solar depende de nomes internos do sistema Webrun; se o portal
+  mudar, ela falha com erro claro e não gera nada.
 - Um resultado registrado no PNCP depois de a contratação já ter sido postada
   para o mesmo fornecedor não gera post novo (ver
   [ADR 0005](docs/adr/0005-regras-de-conversao-do-pncp.md)).

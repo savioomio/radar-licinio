@@ -33,19 +33,24 @@ Cada post é uma pasta `AAAA-MM-DD_<fase>_<fornecedor>_<id>` com `post.png`,
 ```bash
 uv run radar-licinio rodar                     # janela automática
 uv run radar-licinio rodar --desde 2026-01-01  # janela escolhida
+uv run radar-licinio rodar --fonte Solar       # só uma fonte (PNCP ou Solar)
 uv run radar-licinio rodar --seco -v           # só mostra, com detalhes
-uv run radar-licinio estado                    # quantos gerados e publicados
+uv run radar-licinio estado                    # gerados, publicados, pessoa física e última execução por fonte
 launchctl kickstart -k gui/$(id -u)/io.github.radar-licinio   # roda o agente agora
 scripts/desinstalar.sh                         # desliga o agente (mantém dados)
 ```
 
 ## Ler o log
 
-Cada execução termina com uma linha de resumo:
+Cada execução termina com uma linha de resumo por fonte:
 
 ```
-janela 2026-12-03 a 2026-12-10: 2 encontrados, 2 já conhecidos, 0 novos, 0 divergentes, 0 inválidos
+Solar, janela 2026-12-04 a 2026-12-11: 66 encontrados, 0 já conhecidos, 41 posts novos, 25 de pessoa física (sem post), 0 divergentes, 0 inválidos
 ```
+
+- **pessoa física (sem post)**: registrados só com valor, data, órgão e
+  natureza, para totais (ADR 0010).
+- Uma fonte com erro não impede a outra; o código de saída fica 1.
 
 - **divergentes**: o gasto mudou entre a busca e a conferência. Não foi
   gerado; sai na próxima execução se a fonte estabilizar.

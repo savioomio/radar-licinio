@@ -7,6 +7,21 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Fonte de empenhos do portal da transparência da Solar Informática, com
+  conferência no detalhe público de cada empenho e link do detalhe no post.
+- Regra de pessoa física: sem post individual, sem nome e sem CPF guardados;
+  só valor, data, órgão e natureza para totais (ADR 0010).
+- Post de empenho: número do empenho, natureza, processo, contrato, fonte do
+  recurso e explicação curta do que é empenho.
+- Opção `--fonte` e execução registrada por fonte (uma falha não para a outra).
+
+### Mudado
+
+- Cliente HTTP genérico (`requisitar`) com POST, cabeçalhos e ritmo comum.
+- O estado em SQLite migra sozinho bancos da v0.1.
+
 ### Documentação
 
 - Endereço do e-SIC, defeito do formulário e envio do pedido pela LAI por e-mail.

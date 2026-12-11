@@ -10,11 +10,12 @@
                      │
                      ▼
    ┌──────────── rodar.executar ─────────────┐
-   │ 1. janela: última execução ok − 7 dias   │
+   │ 1. janela por fonte: última ok − 7 dias  │
    │ 2. fonte.buscar(desde, até)              │──► Fonte (fontes/)
    │ 3. para cada gasto novo:                 │      ├─ PNCP (pncp.py)         em uso
-   │    a. validação básica                   │      └─ Portal da Prefeitura   planejada (#5)
+   │    a. validação básica                   │      └─ Solar (solar.py)       em uso
    │    b. fonte.conferir(gasto)  ◄─ de novo  │
+   │       pessoa física → só registra total  │
    │    c. publicar.local.gerar → pasta       │──► post.png, legenda.txt, gasto.json
    │    d. estado.registrar_gerado            │──► estado.sqlite
    └──────────────────────────────────────────┘
@@ -30,7 +31,8 @@
 | `modelo.py` | `Gasto` (imutável, `valor` sempre `Decimal`) e `Fase` (contratação, empenho, liquidação, pagamento). É a única coisa que as partes compartilham. |
 | `fontes/base.py` | Contrato `Fonte`: `buscar(desde, até)` e `conferir(gasto)`. |
 | `fontes/pncp.py` | Fonte PNCP. Regras em [ADR 0005](adr/0005-regras-de-conversao-do-pncp.md). |
-| `http.py` | GET de JSON só com a biblioteca padrão: HTTPS obrigatório, intervalo mínimo entre chamadas, nova tentativa em 429/5xx/rede, `Decimal` na leitura. |
+| `fontes/solar.py` | Fonte de empenhos do portal da Solar (Webrun): exportação JSON mensal da grade e conferência no detalhe público de cada empenho. Regras em [ADR 0010](adr/0010-fonte-solar-e-pessoa-fisica.md). |
+| `http.py` | Requisições e GET de JSON só com a biblioteca padrão: HTTPS obrigatório, intervalo mínimo entre chamadas, nova tentativa em 429/5xx/rede, `Decimal` na leitura. |
 | `rodar.py` | O ciclo: janela, busca, validação, conferência, geração, registro. |
 | `post.py` | Legenda e frase principal. Regras editoriais em [ADR 0006](adr/0006-conteudo-do-post.md). |
 | `imagem.py` | Imagem 1080 × 1350 com Pillow. |

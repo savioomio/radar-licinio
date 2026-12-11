@@ -23,27 +23,37 @@ gh issue list                   # o que está em aberto
 uv sync && uv run pytest
 ```
 
-## Estado atual (2026-12-11, v0.1.0)
+## Estado atual (2026-12-11, v0.1.0 + fonte Solar na main)
 
-- Fonte em uso: **PNCP** (contratações homologadas). Cobertura baixa: o
-  Município registra poucos resultados.
-- Empenhos, liquidações e pagamentos: ficam no sistema da **Solar
-  Informática** (`portaldatransparencia.solarinfo.com.br/webrun5`, Webrun),
-  linkado pelo portal da Prefeitura e **sem** a barreira anti-robô. Testado
-  em 11/12/2026 no navegador do dono (Comet): exporta CSV/JSON/XML pelo
-  próprio portal; empenhos atualizados diariamente, pagamentos mensalmente.
-  O detalhe do empenho tem o histórico (objeto). Falta o CNPJ do favorecido.
-  Implementação na #5. Antes de postar empenhos, decidir em ADR a regra de
-  pessoa física (benefício social não deve expor nomes).
-  Comparação Chromium × Obscura: #8 (relacionada a savioomio/ancap#164).
+- Fontes em uso:
+  - **PNCP** (contratações homologadas). Cobertura baixa: o Município
+    registra poucos resultados.
+  - **Solar Informática** (`portaldatransparencia.solarinfo.com.br/webrun5`,
+    Webrun), fase `empenho`, por HTTP simples, sem navegador (ADR 0010).
+    Sem barreira anti-robô; exportação JSON da grade por mês e conferência
+    no detalhe público de cada empenho (traz CNPJ/CPF, processo, contrato).
+    Primeira execução real (04 a 11/12/2026): 66 empenhos, 41 posts, 25 de
+    pessoa física sem post, 0 divergências. Liquidações e pagamentos
+    (atualização mensal) ainda não viram post.
+- Pessoa física (CPF): sem post, sem nome e sem CPF guardados; só valor,
+  data, órgão e natureza para totais futuros. MEI tem CNPJ e hoje entra como
+  empresa (decisão em aberto na #14).
+- O conteúdo dos posts foi aprovado; **marca própria, design dos posts e
+  conta do Instagram** ficaram para a próxima sessão (#14). O visual de
+  `imagem.py` é provisório.
+- Comparação Chromium × Obscura: #8 (relacionada a savioomio/ancap#164);
+  menos necessária, já que a Solar não exige navegador.
 - Pedido pela LAI de acesso automatizado: **enviado por e-mail em
   11/12/2026** (o formulário do e-SIC não funciona: a API
   `apipref.procede.api.br` responde com a verificação anti-robô e sem CORS).
   Prazo até 31/12/2026, prorrogável por 10 dias. Sem protocolo ainda.
   Andamento na #6.
 - Instagram: conta nova a ser criada manualmente; depois, conta profissional
-  e API oficial da Meta (#7). Até lá, só pasta local.
+  e API oficial da Meta (#7). Até lá, só pasta local. Nada foi publicado.
 - TCM-BA: reCAPTCHA. Não automatizar; uso só para conferência manual.
+- O agente do launchd roda o código da cópia local do repositório
+  (`uv run --project`): com a `main` atualizada, a coleta diária já inclui
+  a Solar; o estado da v0.1 migra sozinho.
 
 ## Regras que não se quebram
 
