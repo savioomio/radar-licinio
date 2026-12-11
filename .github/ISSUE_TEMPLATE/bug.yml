@@ -1,0 +1,35 @@
+name: Defeito
+description: O agente não rodou, travou ou fez algo diferente do esperado.
+title: "[defeito] "
+labels: ["defeito"]
+body:
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. uv run radar-licinio rodar --desde 2026-01-01
+        2. ...
+  - type: textarea
+    id: log
+    attributes:
+      label: Trecho do log
+      description: Confira que não há token, chave ou dado pessoal antes de colar.
+      render: text
+  - type: input
+    id: versao
+    attributes:
+      label: Versão
+      placeholder: v0.1.0 ou o commit
