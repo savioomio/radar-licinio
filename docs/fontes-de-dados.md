@@ -73,6 +73,13 @@ Portal Nacional de Contratações Públicas, criado pela Lei 14.133/2021. Todo
   sem resultado: o resultado deles não é enviado ao PNCP.
 - Os valores conferem entre `valorTotalHomologado` da contratação e a soma
   dos `valorTotalHomologado` dos resultados.
+- Execução real do radar (10/12/2026, janela de 01/01/2024 a 10/12/2026):
+  37 contratações atualizadas no período, **3 gastos** gerados, 0
+  divergentes. Um pregão eletrônico de 2025 (R$ 585.992,00, resultado em
+  26/02/2025) e as duas concorrências de 2026. Os três valores conferem com o
+  `valorTotalHomologado` que a própria API devolve para cada contratação.
+  Com o intervalo de 1,5 s entre chamadas, o PNCP ainda respondeu 429 algumas
+  vezes; a execução completa levou cerca de 5 minutos.
 
 ### Limitações
 
