@@ -7,6 +7,8 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.1.0] - 2026-12-10
+
 ### Adicionado
 
 - Projeto Python com `uv`, ruff, mypy e pytest; CI no GitHub Actions.
@@ -23,3 +25,6 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Cliente HTTP com intervalo mínimo entre chamadas e espera no HTTP 429.
 - Documentação: fontes de dados com validação, arquitetura, operação, modelo
   de pedido pela LAI e ADRs 0001 a 0009.
+
+[Não lançado]: https://github.com/savioomio/radar-licinio/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/savioomio/radar-licinio/releases/tag/v0.1.0
