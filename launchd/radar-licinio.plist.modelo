@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Modelo do agente do launchd. Não edite à mão: scripts/instalar.sh troca os
+  marcadores {{...}} e grava o resultado em ~/Library/LaunchAgents/.
+  Roda ao fazer login (RunAtLoad) e todo dia às 08:00 (para o Mac que fica
+  ligado por dias). Ver docs/adr/0008-agendamento-com-launchd.md.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{{ROTULO}}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{UV}}</string>
+    <string>run</string>
+    <string>--frozen</string>
+    <string>--no-dev</string>
+    <string>--project</string>
+    <string>{{PROJETO}}</string>
+    <string>radar-licinio</string>
+    <string>rodar</string>
+    <string>--esperar-rede</string>
+    <string>300</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>{{PROJETO}}</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>8</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>{{DADOS}}/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{DADOS}}/launchd.err.log</string>
+</dict>
+</plist>
