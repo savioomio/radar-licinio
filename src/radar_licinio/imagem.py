@@ -106,8 +106,11 @@ def renderizar(gasto: Gasto, destino: Path) -> Path:
     for linha in _quebrar(gasto.fornecedor_nome, _fonte(46, negrito=True), util, 3):
         d.text((MARGEM, y), linha, font=_fonte(46, negrito=True), fill=TINTA)
         y += 58
-    d.text((MARGEM, y), documento(gasto.fornecedor_documento), font=_fonte(32), fill=SUAVE)
-    y += 70
+    if gasto.fornecedor_documento:
+        d.text((MARGEM, y), documento(gasto.fornecedor_documento), font=_fonte(32), fill=SUAVE)
+        y += 70
+    else:
+        y += 20
 
     d.text((MARGEM, y), "OBJETO", font=f_rotulo, fill=SUAVE)
     y += 44
