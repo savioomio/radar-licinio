@@ -55,12 +55,24 @@ class Gasto:
             if not getattr(self, nome).strip():
                 raise ValueError(f"campo obrigatório vazio: {nome}")
 
-    def campos_conferidos(self) -> tuple[str, str, Decimal, str, date]:
-        """Os campos que precisam bater com a fonte antes de publicar."""
-        return (
-            self.fornecedor_nome,
-            self.fornecedor_documento,
-            self.valor,
-            self.objeto,
-            self.data,
+    @property
+    def pessoa_fisica(self) -> bool:
+        """Favorecido pessoa física (CPF): nunca vira post individual (ADR 0010)."""
+        return self.detalhes.get("tipo_documento") == "CPF"
+
+    def bate_com(self, conferido: Gasto) -> bool:
+        """``conferido`` (lido de novo na fonte) confirma este gasto?
+
+        Fornecedor, valor, objeto e data têm de ser idênticos. O documento só
+        entra na comparação quando a lista já o trazia: há fontes em que ele só
+        aparece no detalhe.
+        """
+        iguais = (
+            self.fornecedor_nome == conferido.fornecedor_nome
+            and self.valor == conferido.valor
+            and self.objeto == conferido.objeto
+            and self.data == conferido.data
         )
+        if self.fornecedor_documento:
+            iguais = iguais and self.fornecedor_documento == conferido.fornecedor_documento
+        return iguais
