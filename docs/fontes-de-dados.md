@@ -18,7 +18,8 @@ Identificadores do município:
 | Fonte | Tem empenho / pagamento por fornecedor? | Acesso automatizado | Situação no projeto |
 |---|---|---|---|
 | [PNCP](#pncp) | Não. Tem o **resultado homologado** das contratações | API aberta, sem chave | **Em uso** (fase `contratacao`) |
-| [Portal da Prefeitura](#portal-da-transparência-da-prefeitura) | Sim (esperado) | Barreira anti-robô em JavaScript | Em estudo: [#5](https://github.com/savioomio/radar-licinio/issues/5), [#8](https://github.com/savioomio/radar-licinio/issues/8), pedido pela LAI em [#6](https://github.com/savioomio/radar-licinio/issues/6) |
+| [Portal da Prefeitura](#portal-da-transparência-da-prefeitura) | Não diretamente: só aponta para o sistema da Solar | Barreira anti-robô em JavaScript | Só como índice de links |
+| [Despesa no sistema da Solar Informática](#despesa-no-sistema-da-solar-informática) | **Sim**: empenho (diário), liquidação e pagamento (mensal) | Exporta CSV, JSON, XML, Excel, PDF, ODT e HTML pelo próprio portal; sem barreira, com Cloudflare | **Validado em 11/12/2026**; coleta diária viável, implementação na [#5](https://github.com/savioomio/radar-licinio/issues/5) |
 | [TCM-BA, consulta de despesas](#tcm-ba) | Sim (empenho, liquidação, pagamento) | reCAPTCHA v3 | Não usado para coleta; serve para conferência manual |
 | [Câmara Municipal](#câmara-municipal) | Só da Câmara | Mesma barreira do portal | Fora do MVP |
 | [Diário Oficial do município](#diário-oficial) | Atos, extratos de contrato | Não localizado em formato aberto | Fora do MVP |
@@ -105,9 +106,11 @@ Em [ADR 0005](adr/0005-regras-de-conversao-do-pncp.md).
   de verificação** ("One moment, please... Please wait while your request is
   being verified...") que roda um JavaScript ofuscado e recarrega a página. O
   conteúdo real só aparece num navegador que execute esse script.
-- O sistema por trás do portal (fornecedor, se há API, CSV ou JSON) ainda
-  **não foi identificado**, porque exige passar pela verificação. Isso é o
-  objeto da [#5](https://github.com/savioomio/radar-licinio/issues/5).
+- Os dados de despesa **não ficam neste portal**: os links de Empenhos,
+  Liquidação e Pagamentos levam ao sistema da Solar Informática (seção
+  [seguinte](#despesa-no-sistema-da-solar-informática)), que não tem a
+  barreira. O portal (fornecedor Procede, versão `v1.30.1` no rodapé) fica
+  só com publicações (licitações, contratos, diário oficial) e o e-SIC.
 - Pista (11/12/2026): o e-SIC do portal (`/esic/nova/`) busca dados na API
   `https://apipref.procede.api.br/` (IP `45.179.91.159`, `openresty`), do
   mesmo fornecedor dos servidores de nome (`procede`). Essa API também
@@ -142,6 +145,106 @@ objeto, número do processo).
    O motor sem tela [Obscura](https://github.com/h4ckf0r0day/obscura) será
    comparado ao Chromium do Playwright
    ([#8](https://github.com/savioomio/radar-licinio/issues/8)).
+
+---
+
+## Despesa no sistema da Solar Informática
+
+O portal da Prefeitura **não hospeda** os dados de execução da despesa: na
+seção Transparência, os links "Empenhos", "Liquidação", "Pagamentos",
+"Execução da Despesa" e "Orçamento da Despesa" levam a outro sistema, o
+portal da transparência da **Solar Informática** (plataforma Webrun).
+
+Teste feito em 11/12/2026 num navegador comum (o do próprio dono do
+projeto), no ritmo de uma pessoa: abrir as telas, ler, clicar uma vez no
+botão de exportação de cada uma e abrir um detalhe. Nada de captcha, nada de
+contornar verificação.
+
+### Endereços
+
+Todos com `sys=PTP&action=openform&dataConnection=PM_Licinio_de_Almeida&numerotc=232`
+em `https://portaldatransparencia.solarinfo.com.br/webrun5/form.jsp`:
+
+| Tela | `formID` | Atualização encontrada em 11/12/2026 |
+|---|---|---|
+| Empenhos | `7901` | "Dados atualizados até: 10/12/2026" (diária); série desde 02/01/2017 |
+| Liquidação | `7907` | não aberta neste teste |
+| Pagamentos | `7910` | "Dados atualizados até: 30/11/2026" (mensal); série desde 16/02/2017 |
+| Execução da Despesa | `464568193` | não aberta neste teste |
+| Orçamento da Despesa | `464568195` | não aberta neste teste |
+| Detalhe de um empenho | `8818` (aberto em janela própria, com `filter=T1.CHAVE=...`) | |
+
+### Acesso
+
+- Servidor atrás do **Cloudflare**, mas **sem página de verificação**: uma
+  requisição simples devolve a aplicação (HTTP 200, cookies `JSESSIONID` e
+  `SERVERID`). A barreira anti-robô do portal da Prefeitura não vale aqui.
+- A tela é uma aplicação JavaScript (grade com paginação, filtros de período,
+  órgão e "série histórica": dados anteriores a 2025 ficam numa série
+  separada). As ações passam por `executeRule.do` (POST) e a exportação
+  gera um arquivo temporário servido por
+  `/webrun5/download?download_file=/tmp/Exportacao/<guid>/result.csv`.
+- **Exportação oferecida pelo próprio portal**: botões ODT, PDF, EXCEL, HTML,
+  JSON, CSV e XML (`#exp_odt`, `#exp_pdf`, `#exp_excel`, `#exp_html`,
+  `#exp_json`, `#exp_csv`, `#exp_xml`), respeitando o filtro da tela. O
+  período padrão é o mês corrente.
+
+### Empenhos: CSV exportado
+
+UTF-8, separador `;`, uma linha de cabeçalho. Em 11/12/2026, o filtro
+01/12 a 31/12/2026 trouxe **164 empenhos** (de 01/12 a 10/12), todos com as 8
+colunas:
+
+| Coluna | Exemplo | Observação |
+|---|---|---|
+| `Data` | `10/12/2026` | |
+| `Tipo da Nota` | `Estimativa`, `Global` | |
+| `Orgão` | `FUNDO MUNICIPAL DE SAUDE` | 4 órgãos: Prefeitura e fundos de Saúde, Educação e Assistência Social |
+| `Nº Empenho` | `1533/1` | |
+| `Subelemento` | `OUTROS SERVIÇOS DE TERCEIROS - PESSOA JURÍDICA` | natureza da despesa |
+| `Favorecido` | nome | **sem CNPJ/CPF em coluna própria**; alguns nomes de pessoa física trazem o CPF colado ao nome |
+| `Valor` | `14000`, `3574,97` | vírgula decimal, sem separador de milhar |
+| `Resto a Pagar` | `Não` | |
+
+O **detalhe do empenho** (`formID=8818`) acrescenta, entre outros:
+unidade, ação, função, subfunção, natureza completa, **fonte de recurso**,
+**processo licitatório** (ex.: "Inexigibilidade de Licitação", `IN265/2026`),
+**contrato** (`367/2026`) e o **histórico**, que é o objeto do gasto ("VALOR
+QUE SE EMPENHA PARA ATENDER DESPESAS COM PRESTAÇÃO DE SERVIÇOS MÉDICO
+PRESCRITOR NO HOSPITAL ..."). O valor do detalhe (`14.000,00`) confere com o
+da grade (`14000`).
+
+### Pagamentos: CSV exportado
+
+Mesmo formato. Colunas: `N° do Proc.`, `Contrato`, `Data de Liquidação`,
+`Data de Pagamento`, `Tipo Orc/Extra`, `Tipo de Contrato`, `Orgão`,
+`N° da Despesa`, `Subelemento`, `Favorecido`, `Valor Pago`, `Resto a  Pagar`,
+`Desastre`, `Anexo(s)`. Com dados só até 30/11/2026, o filtro de dezembro
+veio vazio (só o cabeçalho).
+
+### Conclusão do teste
+
+- **Dá para montar a coleta diária** de empenhos: uma exportação por dia (CSV
+  ou JSON) do período corrente, comparada com o estado local. Pagamentos e
+  liquidações entram quando forem atualizados (mensal, pelo que se viu).
+- O texto do post precisa do **histórico**, que só existe no detalhe: uma
+  consulta de detalhe por empenho novo (dezenas por dia), espaçadas.
+- Falta o **CNPJ** do favorecido. Opções: procurar outra tela da Solar que o
+  traga (por exemplo, consulta por credor) ou cruzar com o PNCP e o
+  processo/contrato. Enquanto isso, o post identifica o fornecedor pelo nome,
+  pelo processo e pelo contrato.
+- **Privacidade (decisão pendente, ADR a escrever):** boa parte dos
+  favorecidos é pessoa física: auxílios financeiros a pessoas (benefício
+  social), serviços de pessoa física, diárias de servidores. Publicar nome de
+  quem recebe benefício social numa rede social expõe gente em situação de
+  vulnerabilidade. A proposta é postar só pessoa jurídica e, para pessoa
+  física, no máximo totais agregados, além de remover qualquer CPF colado ao
+  nome.
+- Como a aplicação depende de JavaScript e de sessão, a coleta usa
+  navegador, só leitura, apertando os mesmos botões de exportação que o
+  portal oferece a qualquer cidadão, uma vez por dia. Uma requisição simples
+  funciona para abrir a tela, então um cliente HTTP puro pode ser estudado,
+  mas reproduzir as regras internas da Webrun (`executeRule.do`) é frágil.
 
 ---
 

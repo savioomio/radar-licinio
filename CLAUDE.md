@@ -27,9 +27,14 @@ uv sync && uv run pytest
 
 - Fonte em uso: **PNCP** (contratações homologadas). Cobertura baixa: o
   Município registra poucos resultados.
-- Portal da Prefeitura (empenhos e pagamentos): verificação anti-robô em
-  JavaScript na frente de tudo. Uso de navegador automático decidido (só
-  leitura, sem login, consultas espaçadas), ainda não implementado: #5.
+- Empenhos, liquidações e pagamentos: ficam no sistema da **Solar
+  Informática** (`portaldatransparencia.solarinfo.com.br/webrun5`, Webrun),
+  linkado pelo portal da Prefeitura e **sem** a barreira anti-robô. Testado
+  em 11/12/2026 no navegador do dono (Comet): exporta CSV/JSON/XML pelo
+  próprio portal; empenhos atualizados diariamente, pagamentos mensalmente.
+  O detalhe do empenho tem o histórico (objeto). Falta o CNPJ do favorecido.
+  Implementação na #5. Antes de postar empenhos, decidir em ADR a regra de
+  pessoa física (benefício social não deve expor nomes).
   Comparação Chromium × Obscura: #8 (relacionada a savioomio/ancap#164).
 - Pedido pela LAI de acesso automatizado: **enviado por e-mail em
   11/12/2026** (o formulário do e-SIC não funciona: a API
