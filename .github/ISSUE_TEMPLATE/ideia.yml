@@ -1,0 +1,20 @@
+name: Ideia ou melhoria
+description: Nova fonte de dados, novo formato de post, outro município...
+title: "[ideia] "
+labels: ["melhoria"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte oficial envolvida (se houver)
+      description: Link da fonte e como acessar (API, CSV, página).

@@ -1,0 +1,31 @@
+name: Correção de dado publicado
+description: Um post saiu com valor, fornecedor, data ou objeto diferente da fonte oficial.
+title: "[correção] "
+labels: ["correção de dado", "prioridade"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este é o defeito mais grave do projeto e é tratado antes de qualquer outro.
+        Não precisa ter certeza: na dúvida, abra.
+  - type: input
+    id: post
+    attributes:
+      label: Link do post
+      placeholder: https://www.instagram.com/p/...
+    validations:
+      required: true
+  - type: textarea
+    id: errado
+    attributes:
+      label: O que está errado no post
+      description: Copie o trecho exato.
+    validations:
+      required: true
+  - type: textarea
+    id: certo
+    attributes:
+      label: O que diz a fonte oficial
+      description: Link da fonte e o valor ou texto correto.
+    validations:
+      required: true
