@@ -13,3 +13,13 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Módulo de formatação: moeda em `Decimal`, datas e documento com CPF mascarado.
 - Arquivos da comunidade: guia de contribuição, código de conduta, política
   de segurança, modelos de issue e de pull request.
+- Fonte PNCP: contratações dos órgãos municipais com resultado homologado,
+  um gasto por contratação e fornecedor.
+- Conferência de cada gasto novo na fonte antes de gerar o post.
+- Post local para revisão: imagem 1080 × 1350, legenda e dados exatos.
+- Estado em SQLite para nunca repetir gasto.
+- Comando `radar-licinio` (`rodar`, `estado`) e agente do launchd (login e
+  08:00) com instalador.
+- Cliente HTTP com intervalo mínimo entre chamadas e espera no HTTP 429.
+- Documentação: fontes de dados com validação, arquitetura, operação, modelo
+  de pedido pela LAI e ADRs 0001 a 0009.

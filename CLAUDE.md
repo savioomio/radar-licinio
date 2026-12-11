@@ -1,0 +1,87 @@
+# CLAUDE.md: Radar Licínio
+
+Contexto para assistentes de IA (e pessoas) que trabalham neste repositório.
+Tudo em português. Repositório **público**: escreva de forma impessoal, sem
+nome de pessoa, sem dado pessoal e sem segredo em código, docs, commits ou
+issues.
+
+## O que é
+
+Agente local (macOS, launchd) que busca os gastos públicos de Licínio de
+Almeida (BA) em fontes oficiais, confere cada gasto novo na fonte e gera um
+post neutro com link da fonte (imagem + legenda) numa pasta local. Publicação
+no Instagram ainda não existe (issue #7).
+
+## Comece por aqui
+
+```bash
+cat README.md
+cat docs/fontes-de-dados.md     # o que cada fonte dá e como foi validada
+cat docs/arquitetura.md
+ls docs/adr/                    # decisões, com o porquê
+gh issue list                   # o que está em aberto
+uv sync && uv run pytest
+```
+
+## Estado atual (2026-12-10, v0.1.0)
+
+- Fonte em uso: **PNCP** (contratações homologadas). Cobertura baixa: o
+  Município registra poucos resultados.
+- Portal da Prefeitura (empenhos e pagamentos): verificação anti-robô em
+  JavaScript na frente de tudo. Uso de navegador automático decidido (só
+  leitura, sem login, consultas espaçadas), ainda não implementado: #5.
+  Comparação Chromium × Obscura: #8 (relacionada a savioomio/ancap#164).
+- Pedido pela LAI de acesso automatizado: texto em `docs/pedido-lai.md`,
+  ainda **não enviado** (#6). Enviar é ação para fora: só com autorização.
+- Instagram: conta nova a ser criada manualmente; depois, conta profissional
+  e API oficial da Meta (#7). Até lá, só pasta local.
+- TCM-BA: reCAPTCHA. Não automatizar; uso só para conferência manual.
+
+## Regras que não se quebram
+
+1. **Exatidão**: valor sempre `Decimal`; conferir na fonte antes de gerar
+   (`Fonte.conferir`); errar valor ou fornecedor é o pior defeito.
+2. **Texto**: só fato da fonte, com link; verbo da fase (contratação não é
+   "gastou"/"pagou"); sem adjetivo ou juízo; CPF mascarado. ADR 0006.
+3. **Publicar é ação para fora**: a primeira publicação real só com ordem
+   explícita; o modo automático só depois de o formato ser aprovado. ADR 0007.
+4. **Não contornar captcha** (TCM-BA). Fontes com navegador: só leitura,
+   sem login, uma consulta por vez, com intervalo. Fechar o navegador ao
+   terminar.
+5. **Segredos** só em variável de ambiente ou Keychain do macOS
+   (`security add-generic-password -s radar-licinio ...`); `.env.example`
+   lista os nomes.
+6. Navegador automático em página pública: começar o comando com
+   `SEM_LOGIN=1` (exigência do ambiente local) e fechar ao terminar.
+
+## Fluxo de trabalho
+
+- `main` protegida: só por PR, CI verde ("lint e testes"), histórico linear
+  (merge por rebase), sem force push.
+- Branch por mudança (`feat/`, `fix/`, `docs/`, `build/`, `ci/`, `test/`),
+  commits pequenos em Conventional Commits, em português.
+- Verificação local: `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest`.
+- Commits com o e-mail noreply do GitHub (configurado no repositório local).
+- Versão: SemVer, tag `vX.Y.Z` + release no GitHub + `CHANGELOG.md`
+  (versão em `pyproject.toml` e `src/radar_licinio/__init__.py`).
+
+## Licença
+
+MIT (ADR 0002): o objetivo é que qualquer município, jornal local ou
+associação copie o radar com o mínimo de atrito; os dados já são públicos.
+AGPL/GPL foram descartadas por criarem dúvida jurídica para órgãos e
+pequenas organizações que queiram adaptar o código.
+
+## Documentação sempre em dia
+
+Ao terminar qualquer trabalho: atualizar este arquivo (estado atual),
+`README.md`, `docs/` correspondente, `CHANGELOG.md` (seção *Não lançado*) e,
+se houve decisão, um ADR novo. Fato de fonte de dados vai com a data da
+verificação.
+
+## Vídeo (futuro)
+
+Quando houver vídeo para gastos de interesse, as ferramentas e técnicas vêm
+do projeto de produção de vídeo local (`~/Claude/produtor-de-video`, ler o
+CLAUDE.md de lá). O vídeo é feito neste repositório; o que for aprendido volta
+para lá.
