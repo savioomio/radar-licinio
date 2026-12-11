@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from radar_licinio.formatar import brl, data_curta, documento
 from radar_licinio.modelo import Gasto
-from radar_licinio.post import MUNICIPIO, ROTULO_DATA, ROTULO_FASE, nome_orgao
+from radar_licinio.post import MUNICIPIO, ROTULO_DATA, ROTULO_FASE, VERBO, nome_orgao
 
 LARGURA, ALTURA = 1080, 1350
 MARGEM = 80
@@ -85,7 +85,7 @@ def renderizar(gasto: Gasto, destino: Path) -> Path:
     y += 70
 
     f_orgao = _fonte(38)
-    for linha in _quebrar(nome_orgao(gasto), f_orgao, util, 2):
+    for linha in _quebrar(f"{nome_orgao(gasto)} {VERBO[gasto.fase]}", f_orgao, util, 2):
         d.text((MARGEM, y), linha, font=f_orgao, fill=SUAVE)
         y += 50
     y += 20
