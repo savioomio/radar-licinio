@@ -11,6 +11,14 @@ verificação anti-robô do portal também vale para eles):
 - Página do e-SIC: <https://transparencia.liciniodealmeida.ba.gov.br/esic/>
 - Novo pedido: <https://transparencia.liciniodealmeida.ba.gov.br/esic/nova/>
 
+**O formulário não funcionava em 11/12/2026**: as listas de órgão e categoria
+vêm da API `apipref.procede.api.br`, que responde com a mesma verificação
+anti-robô do portal e sem cabeçalho CORS; o navegador descarta a resposta e
+o formulário fica sem opções. Por isso o pedido foi enviado por e-mail para
+`administracao@liciniodealmeida.ba.gov.br`, com cópia para
+`gabinete@liciniodealmeida.ba.gov.br`. Andamento, datas e prazo na
+[#6](https://github.com/savioomio/radar-licinio/issues/6).
+
 Prazos da Lei 12.527/2011 (art. 11): resposta em até 20 dias, prorrogáveis
 por mais 10 com justificativa. Negado o pedido, cabe recurso em 10 dias
 (art. 15) à autoridade hierarquicamente superior.

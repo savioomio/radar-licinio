@@ -23,7 +23,7 @@ gh issue list                   # o que está em aberto
 uv sync && uv run pytest
 ```
 
-## Estado atual (2026-12-10, v0.1.0)
+## Estado atual (2026-12-11, v0.1.0)
 
 - Fonte em uso: **PNCP** (contratações homologadas). Cobertura baixa: o
   Município registra poucos resultados.
@@ -31,8 +31,11 @@ uv sync && uv run pytest
   JavaScript na frente de tudo. Uso de navegador automático decidido (só
   leitura, sem login, consultas espaçadas), ainda não implementado: #5.
   Comparação Chromium × Obscura: #8 (relacionada a savioomio/ancap#164).
-- Pedido pela LAI de acesso automatizado: texto em `docs/pedido-lai.md`,
-  ainda **não enviado** (#6). Enviar é ação para fora: só com autorização.
+- Pedido pela LAI de acesso automatizado: **enviado por e-mail em
+  11/12/2026** (o formulário do e-SIC não funciona: a API
+  `apipref.procede.api.br` responde com a verificação anti-robô e sem CORS).
+  Prazo até 31/12/2026, prorrogável por 10 dias. Sem protocolo ainda.
+  Andamento na #6.
 - Instagram: conta nova a ser criada manualmente; depois, conta profissional
   e API oficial da Meta (#7). Até lá, só pasta local.
 - TCM-BA: reCAPTCHA. Não automatizar; uso só para conferência manual.
